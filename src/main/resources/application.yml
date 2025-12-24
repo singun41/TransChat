@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: transchat
+
+  main:
+    web-application-type: servlet
+
+  threads:
+    virtual:
+      enabled: true # JDK 21+ 가상 스레드 활성화
+
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  
+  thymeleaf:
+    cache: false # 개발 시 수정을 바로 확인하기 위해 캐시 비활성화
+    prefix: classpath:/templates/
+    suffix: .html
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: gemma3n:e4b
+          temperature: 0.7
+
+
+server:
+  port: 8080
+
+
+logging:
+  level:
+    root: INFO

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransChat - 실시간 번역 채팅</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" th:href="@{/css/common.css}">
+  <script th:src="@{/js/common.js}"></script>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 transition-theme">
+  <!-- 상단 컨트롤 바 -->
+  <div class="absolute top-5 left-5 right-5 flex justify-between items-center">
+    <form method="get" id="langForm">
+      <select id="languageSelect" name="lang" class="select-field" style="width: auto; padding: 0.5rem 2rem 0.5rem 0.75rem;" onchange="this.form.submit()">
+        <option th:each="lang : ${languages}" th:value="${lang.code}" th:text="${lang.displayName}" th:selected="${lang.code == #locale.toString()}"></option>
+      </select>
+    </form>
+    <button id="themeToggle" class="theme-toggle-btn">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </div>
+
+  <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md w-full max-w-md transition-theme">
+    <h1 class="text-3xl font-bold text-center text-blue-600 dark:text-blue-400 mb-2">TransChat</h1>
+    <p class="text-gray-500 dark:text-gray-400 text-center mb-8" th:text="#{main.subtitle}">실시간 AI 번역 채팅 서비스</p>
+
+    <!-- 방 생성 섹션 -->
+    <div class="mb-10">
+      <h2 class="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200" th:text="#{main.createRoomTitle}">새 채팅방 만들기</h2>
+      <form th:action="@{/create}" method="post">
+        <button type="submit" class="btn btn-primary" th:text="#{main.createRoomBtn}">
+          채팅방 생성하기
+        </button>
+      </form>
+    </div>
+
+    <div class="relative flex py-5 items-center">
+      <div class="flex-grow border-t border-gray-300 dark:border-gray-600"></div>
+      <span class="flex-shrink mx-4 text-gray-400 text-sm" th:text="#{main.dividerText}">또는</span>
+      <div class="flex-grow border-t border-gray-300 dark:border-gray-600"></div>
+    </div>
+
+    <!-- 방 입장 섹션 -->
+    <div class="mt-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200" th:text="#{main.joinRoomTitle}">기존 채팅방 입장하기</h2>
+      <div class="space-y-4">
+        <input type="text" id="roomIdInput" th:placeholder="#{main.roomIdPlaceholder}" class="input-field uppercase">
+        <button onclick="joinRoom()" class="btn btn-secondary" th:text="#{main.joinRoomBtn}">
+          입장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    const alertMessage = /*[[#{main.alertMessage}]]*/ '올바른 8자리 방 ID를 입력해주세요.';
+
+    // 페이지 전용 로직: 방 입장 처리
+    function joinRoom() {
+      const roomId = document.getElementById('roomIdInput').value.trim().toUpperCase();
+      if (roomId.length === 8) {
+        location.href = '/chat/' + roomId;
+      } else {
+        alert(alertMessage);
+      }
+    }
+
+    // 엔터키 지원
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('roomIdInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+          joinRoom();
+        }
+      })});
+    /*]]>*/
+  </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransChat - 채팅방</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+  <link rel="stylesheet" th:href="@{/css/common.css}">
+  <script th:src="@{/js/common.js}"></script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 h-screen flex flex-col transition-theme">
+  <!-- 헤더 -->
+  <header class="bg-white dark:bg-gray-800 shadow-sm p-4 flex justify-between items-center transition-theme">
+    <div class="flex items-center space-x-4">
+      <a href="/" class="text-blue-600 dark:text-blue-400 font-bold text-xl">TransChat</a>
+      <span class="text-gray-400">|</span>
+      <span class="text-gray-600 dark:text-gray-300 font-medium" th:text="${roomId}">ROOM_ID</span>
+    </div>
+    <div class="flex items-center space-x-4">
+      <button id="themeToggle" class="theme-toggle-btn">
+        <span id="themeIcon">🌙</span>
+      </button>
+      <button onclick="location.href='/'" class="btn-exit" th:text="#{chat.exitBtn}">나가기</button>
+    </div>
+  </header>
+
+  <!-- 채팅 영역 -->
+  <main id="chatArea" class="flex-grow overflow-y-auto p-4 space-y-4">
+    <!-- 메시지들이 여기에 추가됨 -->
+  </main>
+
+  <!-- 입력 영역 -->
+  <footer class="bg-white dark:bg-gray-800 p-4 border-t dark:border-gray-700 transition-theme">
+    <!-- 프로그레스바 -->
+    <div id="progressBar" class="hidden w-full bg-gray-200 dark:bg-gray-700 h-1 mb-4 rounded-full overflow-hidden">
+      <div class="bg-blue-500 h-full animate-pulse w-full"></div>
+    </div>
+    
+    <div class="flex space-x-4">
+      <input type="text" id="messageInput" th:placeholder="#{chat.messagePlaceholder}" class="chat-input">
+      <button id="sendBtn" class="btn-send" th:text="#{chat.sendBtn}">
+        전송
+      </button>
+    </div>
+  </footer>
+
+  <!-- 입장 설정 모달 -->
+  <div id="joinModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md transition-theme">
+      <h2 class="text-2xl font-bold mb-6 text-gray-800 dark:text-white" th:text="#{chat.modalTitle}">채팅방 입장 설정</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" th:text="#{chat.nicknameLabel}">닉네임</label>
+          <input type="text" id="nicknameInput" th:placeholder="#{chat.nicknamePlaceholder}" class="input-field">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" th:text="#{chat.languageLabel}">나의 언어</label>
+          <select id="languageSelect" class="select-field">
+            <option th:each="lang : ${languages}" th:value="${lang}" th:text="${lang.displayName}" th:selected="${lang.code == currentLocale}"></option>
+          </select>
+        </div>
+        <button onclick="connect()" class="btn btn-primary mt-4" th:text="#{chat.startChatBtn}">대화 시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    // Thymeleaf JavaScript Inlining: 서버 측의 roomId 변수를 자바스크립트 변수에 안전하게 바인딩합니다.
+    // /*[[...]]*/ 구문은 서버 실행 시 실제 값으로 치환되며, 정적 파일로 열 때는 뒤의 'default_room'이 사용됩니다.
+    const roomId = /*[[${roomId}]]*/ 'default_room';
+    const nicknameAlert = /*[[#{chat.nicknameAlert}]]*/ '닉네임을 입력해주세요.';
+    let stompClient = null;
+    let myNickname = '';
+    let myLanguage = ''; // 내 언어 저장
+
+    function formatTime(timestamp) {
+      if (!timestamp) return '';
+      const date = new Date(timestamp);
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      return `${hours}:${minutes}`;
+    }
+
+    function connect() {
+      myNickname = document.getElementById('nicknameInput').value.trim();
+      myLanguage = document.getElementById('languageSelect').value;
+
+      if (!myNickname) {
+        alert(nicknameAlert);
+        return;
+      }
+
+      const socket = new SockJS('/ws-transchat');
+      stompClient = Stomp.over(socket);
+      stompClient.debug = null; // 디버그 로그 끄기
+
+      stompClient.connect({}, function (frame) {
+        document.getElementById('joinModal').classList.add('hidden');
+        
+        // 메시지 구독
+        stompClient.subscribe('/topic/room/' + roomId, function (response) {
+          const message = JSON.parse(response.body);
+          showMessage(message);
+          hideProgress();
+        });
+
+        // 입장 알림 전송
+        stompClient.send("/app/chat/" + roomId + "/join", {}, JSON.stringify({
+          nickname: myNickname,
+          language: myLanguage
+        }));
+      });
+    }
+
+    function sendMessage() {
+      const content = document.getElementById('messageInput').value.trim();
+      if (content && stompClient) {
+        showProgress();
+        stompClient.send("/app/chat/" + roomId, {}, JSON.stringify({
+          content: content
+        }));
+        document.getElementById('messageInput').value = '';
+      }
+    }
+
+    function showMessage(message) {
+      const chatArea = document.getElementById('chatArea');
+      const isMyMessage = message.senderNickname === myNickname;
+      const isSystem = message.senderNickname === 'System';
+
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `flex ${isSystem ? 'justify-center' : (isMyMessage ? 'justify-end' : 'justify-start')}`;
+
+      let innerHTML = '';
+      if (isSystem) {
+        innerHTML = `<div class="msg-system">${message.originalContent}</div>`;
+      } else {
+        const bubbleClass = isMyMessage ? 'my-message' : 'other-message';
+        const nicknameAlign = isMyMessage ? 'align-right' : 'align-left';
+        
+        // 내 언어에 맞는 번역 찾기
+        const translatedText = message.translations && message.translations[myLanguage] 
+          ? message.translations[myLanguage] 
+          : message.originalContent;
+        
+        const timestamp = formatTime(message.timestamp);
+        const timestampAlign = isMyMessage ? 'align-right' : 'align-left';
+        
+        innerHTML = `
+          <div class="msg-container ${isMyMessage ? 'order-1' : 'order-2'}">
+            <div class="msg-nickname ${nicknameAlign}">${message.senderNickname}</div>
+            <div class="msg-bubble ${bubbleClass}">
+              <div class="msg-content">${message.originalContent}</div>
+              ${translatedText && translatedText !== message.originalContent ? 
+                `<div class="msg-translation">${translatedText}</div>` : ''}
+            </div>
+            ${timestamp ? `<div class="msg-timestamp ${timestampAlign}">${timestamp}</div>` : ''}
+          </div>
+        `;
+      }
+
+      messageDiv.innerHTML = innerHTML;
+      chatArea.appendChild(messageDiv);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function showProgress() {
+      document.getElementById('progressBar').classList.remove('hidden');
+    }
+
+    function hideProgress() {
+      document.getElementById('progressBar').classList.add('hidden');
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', sendMessage);
+    document.getElementById('messageInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+    /*]]>*/
+  </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+/* 공통 스타일 */
+:root {
+  --bg-light: #f3f4f6;
+  --bg-dark: #111827;
+}
+
+.transition-theme {
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+/* 스크롤바 스타일 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* 테마 토글 버튼 */
+.theme-toggle-btn {
+  padding: 0.5rem;
+  border-radius: 9999px;
+  background-color: #e5e7eb;
+  color: #1f2937;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.dark .theme-toggle-btn {
+  background-color: #374151;
+  color: #e5e7eb;
+}
+
+/* 입력 필드 공통 스타일 */
+.input-field {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #111827;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.dark .input-field {
+  border-color: #4b5563;
+  background-color: #374151;
+  color: #ffffff;
+}
+
+.input-field.uppercase {
+  text-transform: uppercase;
+}
+
+/* 버튼 공통 스타일 */
+.btn {
+  width: 100%;
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: #1d4ed8;
+}
+
+.btn-secondary {
+  background-color: #1f2937;
+  color: #ffffff;
+}
+
+.btn-secondary:hover {
+  background-color: #111827;
+}
+
+.dark .btn-secondary {
+  background-color: #4b5563;
+}
+
+.dark .btn-secondary:hover {
+  background-color: #6b7280;
+}
+
+/* 채팅 입력 필드 */
+.chat-input {
+  flex-grow: 1;
+  padding: 0.5rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #111827;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.chat-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.dark .chat-input {
+  border-color: #4b5563;
+  background-color: #374151;
+  color: #ffffff;
+}
+
+/* 전송 버튼 */
+.btn-send {
+  background-color: #2563eb;
+  color: #ffffff;
+  padding: 0.5rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-send:hover {
+  background-color: #1d4ed8;
+}
+
+/* 나가기 버튼 */
+.btn-exit {
+  font-size: 0.875rem;
+  color: #ef4444;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.btn-exit:hover {
+  color: #dc2626;
+}
+
+/* 셀렉트 필드 */
+.select-field {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #111827;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.select-field:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.dark .select-field {
+  border-color: #4b5563;
+  background-color: #374151;
+  color: #ffffff;
+}
+
+/* 채팅 메시지 스타일 */
+.msg-system {
+  background-color: #e5e7eb;
+  color: #6b7280;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+}
+
+.dark .msg-system {
+  background-color: #374151;
+  color: #9ca3af;
+}
+
+.msg-container {
+  max-width: 70%;
+}
+
+.msg-nickname {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.dark .msg-nickname {
+  color: #9ca3af;
+}
+
+.msg-nickname.align-right {
+  text-align: right;
+}
+
+.msg-nickname.align-left {
+  text-align: left;
+}
+
+.msg-bubble {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.msg-bubble.my-message {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-top-right-radius: 0;
+}
+
+.msg-bubble.other-message {
+  background-color: #ffffff;
+  color: #1f2937;
+  border-top-left-radius: 0;
+}
+
+.dark .msg-bubble.other-message {
+  background-color: #1f2937;
+  color: #e5e7eb;
+}
+
+.msg-content {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.msg-translation {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid;
+  font-size: 0.875rem;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.msg-bubble.my-message .msg-translation {
+  border-color: #60a5fa;
+}
+
+.msg-bubble.other-message .msg-translation {
+  border-color: #f3f4f6;
+}
+
+.dark .msg-bubble.other-message .msg-translation {
+  border-color: #374151;
+}
+
+.msg-timestamp {
+  font-size: 0.625rem;
+  color: #9ca3af;
+  margin-top: 0.25rem;
+}
+
+.dark .msg-timestamp {
+  color: #6b7280;
+}
+
+.msg-timestamp.align-right {
+  text-align: right;
+}
+
+.msg-timestamp.align-left {
+  text-align: left;
+}
